@@ -8,3 +8,5 @@ local.properties
 build-manual/
 BatteryForge-*.apk
 release-keystore-credentials.txt
+*.apk.sha256
+*.idsig

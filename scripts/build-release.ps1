@@ -5,9 +5,9 @@
 # otherwise next to the keystore as release-keystore-credentials.txt (also gitignored).
 $ErrorActionPreference = 'Continue'
 $proj = Split-Path $PSScriptRoot -Parent
-$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { 'F:\AndroidStack\sdk' }
+$sdk = if (Test-Path 'F:\AndroidStack\sdk\build-tools\35.0.0\apksigner.bat') { 'F:\AndroidStack\sdk' } elseif ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { 'F:\AndroidStack\sdk' }
 $bt = "$sdk\build-tools\35.0.0"; $jar = "$sdk\platforms\android-35\android.jar"
-$jdk = if ($env:JAVA_HOME) { "$env:JAVA_HOME\bin" } else { 'F:\AndroidStack\jdk\bin' }
+$jdk = if (Test-Path 'F:\AndroidStack\jdk\bin\javac.exe') { 'F:\AndroidStack\jdk\bin' } elseif ($env:JAVA_HOME) { "$env:JAVA_HOME\bin" } else { 'F:\AndroidStack\jdk\bin' }
 $work = "$proj\build-manual"
 New-Item -ItemType Directory -Force "$work\res","$work\gen","$work\classes","$work\dex" | Out-Null
 & "$bt\aapt2.exe" compile --dir "$proj\app\src\main\res" -o "$work\res\res.zip"
@@ -30,4 +30,4 @@ $out = "$proj\BatteryForge-1.0.0.apk"
 & "$bt\apksigner.bat" sign --ks $ks --ks-key-alias batteryforge --ks-pass "pass:$pass" --key-pass "pass:$pass" --out $out "$work\aligned.apk"
 & "$bt\apksigner.bat" verify --verbose --print-certs $out
 Write-Output "APK $out $((Get-Item $out).Length) bytes"
-Write-Output "SHA256 $((Get-FileHash $out -Algorithm SHA256).Hash.ToLower())"
+$sha=[System.Security.Cryptography.SHA256]::Create(); $fs=[System.IO.File]::OpenRead($out); $hash=([System.BitConverter]::ToString($sha.ComputeHash($fs))).Replace('-','').ToLower(); $fs.Close(); Write-Output "SHA256 $hash"
