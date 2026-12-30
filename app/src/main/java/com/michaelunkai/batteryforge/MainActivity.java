@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         loadSamples();
+        try { ensureFullCharge(); } catch (Exception ignored) {} // no 80% cap: fix on launch
         FrameLayout frame = new FrameLayout(this);
         frame.addView(new AuroraView(this), new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -270,7 +271,7 @@ public class MainActivity extends Activity {
         appsView = text("", 15, TEXT, false);
         root.addView(card(appsView));
 
-        TextView footer = text("BatteryForge 1.4.0 — forged for Michael", 11, MUTED, false);
+        TextView footer = text("BatteryForge 1.5.0 — forged for Michael", 11, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
 
@@ -288,6 +289,30 @@ public class MainActivity extends Activity {
         receiver = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) { refresh(i); }
         };
+    }
+
+    /** Full charge to 100%: remove any Samsung 80% battery-protection cap.
+     *  protect_battery=0 is the decisive value; threshold set to 100 if writable. */
+    private String ensureFullCharge() {
+        try {
+            Settings.Global.putInt(getContentResolver(), "protect_battery", 0);
+        } catch (Exception ignored) {}
+        try {
+            Settings.Global.putInt(getContentResolver(), "auto_on_protect_battery", 0);
+        } catch (Exception ignored) {}
+        try {
+            Settings.Global.putInt(getContentResolver(),
+                    "battery_protection_threshold", 100);
+        } catch (Exception ignored) {}
+        int protect = Settings.Global.getInt(getContentResolver(), "protect_battery", -1);
+        int auto = Settings.Global.getInt(getContentResolver(),
+                "auto_on_protect_battery", -1);
+        int threshold = Settings.Global.getInt(getContentResolver(),
+                "battery_protection_threshold", -1);
+        if (protect != 0)
+            throw new IllegalStateException("protect_battery=" + protect);
+        return "verified protect_battery=0 auto_on_protect_battery=" + auto
+                + " threshold=" + threshold + "% (full charge to 100%, no 80% cap)";
     }
 
     // ---------- ONE CLICK: FORGE ----------
@@ -438,11 +463,11 @@ public class MainActivity extends Activity {
                 }
                 return "auto-trigger set to 30% (not forced while charging/high)";
             });
-            // 16 charging habit guard
-            applied += step(++done, totalSteps, "Charge-health guard", () ->
-                    lastPlugged != 0 && lastPct >= 80
-                            ? "you are at " + lastPct + "% plugged in — unplug soon for battery health"
-                            : "charge window healthy (" + lastPct + "%)");
+            // 16 full-charge check (no 80% cap, ever)
+            applied += step(++done, totalSteps, "Full-charge check (100%)", () ->
+                    lastPlugged != 0
+                            ? "charging to 100% (" + lastPct + "%) — no 80% cap"
+                            : "on battery at " + lastPct + "% — full 100% charge allowed");
             // 17 Doze / device idle ON
             applied += step(++done, totalSteps, "Doze (device idle) ON", () -> {
                 Settings.Global.putInt(getContentResolver(), "device_idle_enabled", 1);
@@ -455,15 +480,9 @@ public class MainActivity extends Activity {
                 Settings.Global.putInt(getContentResolver(), "stay_on_while_plugged_in", 0);
                 return "verified (was keeping screen awake on charger)";
             });
-            // 19 battery protection
-            applied += step(++done, totalSteps, "Battery protection ON", () -> {
-                Settings.Global.putInt(getContentResolver(), "protect_battery", 1);
-                Settings.Global.putInt(getContentResolver(), "auto_on_protect_battery", 1);
-                return "verified protect_battery=" + Settings.Global.getInt(
-                        getContentResolver(), "protect_battery", -1)
-                        + " (threshold " + Settings.Global.getInt(
-                        getContentResolver(), "battery_protection_threshold", 80) + "%)";
-            });
+            // 19 full charge to 100% (no 80% cap); also fixes an existing cap
+            applied += step(++done, totalSteps,
+                    "Full charge to 100% (no 80% cap)", this::ensureFullCharge);
             // 20 adaptive connectivity
             applied += step(++done, totalSteps, "Adaptive connectivity ON", () -> {
                 Settings.Secure.putInt(getContentResolver(),
@@ -763,7 +782,7 @@ public class MainActivity extends Activity {
                 UiModeManager ui = (UiModeManager) getSystemService(UI_MODE_SERVICE);
                 ui.setNightMode(UiModeManager.MODE_NIGHT_AUTO);
                 Settings.Global.putInt(getContentResolver(), "stay_on_while_plugged_in", 15);
-                Settings.Global.putInt(getContentResolver(), "protect_battery", 0);
+                try { ensureFullCharge(); } catch (Exception ignored) {} // restore: full 100%
                 Settings.Secure.putInt(getContentResolver(), "adaptive_connectivity_enabled", 0);
                 Settings.Secure.putInt(getContentResolver(), "wake_gesture_enabled", 1);
                 Settings.Secure.putInt(getContentResolver(), "screensaver_activate_on_sleep", 1);
@@ -832,8 +851,8 @@ public class MainActivity extends Activity {
                       || bt.getProfileConnectionState(BluetoothProfile.HEADSET)
                               == BluetoothProfile.STATE_CONNECTED) passed++;
         } catch (Exception ignored) {}
-        try { if (Settings.Global.getInt(getContentResolver(), "protect_battery", 0) >= 1)
-                passed++; } catch (Exception ignored) {}
+        try { if (Settings.Global.getInt(getContentResolver(), "protect_battery", 1) == 0)
+                passed++; } catch (Exception ignored) {} // full charge to 100% allowed
         try { if (Settings.System.getInt(getContentResolver(), "aod_mode", 1) == 0
                       && Settings.Secure.getInt(getContentResolver(),
                               "wake_gesture_enabled", 1) == 0) passed++;
@@ -1051,7 +1070,7 @@ public class MainActivity extends Activity {
         items.add(new String[]{"75", "FORGE applies: battery-saving location, scanning off, adaptive battery."});
         items.add(new String[]{"65", "FORGE restricts + kills background drain apps (messaging/system kept)."});
         items.add(new String[]{"40", "Use Wi-Fi instead of mobile data where possible."});
-        items.add(new String[]{"30", "Charge roughly 20–80% daily to slow battery aging."});
+        items.add(new String[]{"30", "Full charge to 100% — BatteryForge keeps the 80% cap OFF."});
         Collections.sort(items,
                 (a, b) -> Integer.compare(Integer.parseInt(b[0]), Integer.parseInt(a[0])));
         StringBuilder sb = new StringBuilder();
