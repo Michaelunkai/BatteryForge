@@ -58,11 +58,11 @@ import java.util.Locale;
 
 /** BatteryForge: one-click optimization with live log, live monitor, per-app drain, history. */
 public class MainActivity extends Activity {
-    private static final int BG1 = Color.rgb(7, 12, 24);
-    private static final int BG2 = Color.rgb(16, 32, 54);
-    private static final int CARD = Color.rgb(17, 28, 46);
-    private static final int CARD2 = Color.rgb(22, 38, 62);
-    private static final int STROKE = Color.rgb(38, 64, 96);
+    private static final int BG1 = Color.rgb(5, 9, 18);
+    private static final int BG2 = Color.rgb(13, 24, 42);
+    private static final int CARD = Color.rgb(13, 22, 38);
+    private static final int CARD2 = Color.rgb(19, 32, 52);
+    private static final int STROKE = Color.rgb(34, 56, 84);
     private static final int TEXT = Color.rgb(238, 244, 252);
     private static final int MUTED = Color.rgb(148, 176, 205);
     private static final int ACCENT = Color.rgb(45, 212, 191);
@@ -70,11 +70,13 @@ public class MainActivity extends Activity {
     private static final int WARN = Color.rgb(251, 191, 36);
     private static final String[] KEEP = {
             "whatsapp", "telegram", "signal", "gmail", "maps", "gms", "android",
+            "anthropic", "qrbridge", "blackcinema", "daymark", "michaelunkai",
             "samsung", "sec.", "google.android.apps.messaging", "dialer", "telecom",
             "batteryforge", "systemui", "launcher", "clock", "calendar"};
 
     private RingView ring;
     private TextView scoreView, detailView, rateView, optView, appsView, historyView, logView, forgeStatus;
+    private TextView chipCurrent, chipTemp, chipHealth;
     private ChartView chart;
     private Button forgeButton;
     private ProgressBar progress;
@@ -93,42 +95,75 @@ public class MainActivity extends Activity {
         scroll.setBackground(bg);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(28), dp(20), dp(36));
+        root.setPadding(dp(22), dp(34), dp(22), dp(40));
         scroll.addView(root);
 
-        TextView title = text("⚡ BatteryForge", 34, TEXT, true);
+        TextView title = text("BatteryForge", 36, TEXT, true);
+        title.setLetterSpacing(0.02f);
         title.setGravity(Gravity.CENTER);
         root.addView(title);
-        TextView sub = text("One click. Everything optimized. Live.", 15, ACCENT, false);
+        TextView sub = text("ONE CLICK  ·  36 OPTIMIZATIONS  ·  VERIFIED LIVE", 11, ACCENT, true);
+        sub.setLetterSpacing(0.18f);
         sub.setGravity(Gravity.CENTER);
         root.addView(sub);
 
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable heroBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(24, 42, 68), CARD});
+        heroBg.setCornerRadius(dp(28));
+        heroBg.setStroke(dp(1), Color.rgb(46, 78, 112));
+        hero.setBackground(heroBg);
+        hero.setElevation(dp(8));
+        hero.setPadding(dp(18), dp(10), dp(18), dp(18));
+        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        heroLp.setMargins(0, dp(16), 0, dp(4));
+        hero.setLayoutParams(heroLp);
+        root.addView(hero);
         ring = new RingView(this);
         LinearLayout.LayoutParams ringLp = new LinearLayout.LayoutParams(dp(240), dp(240));
         ringLp.gravity = Gravity.CENTER_HORIZONTAL;
         ringLp.setMargins(0, dp(14), 0, dp(6));
         ring.setLayoutParams(ringLp);
-        root.addView(ring);
+        hero.addView(ring);
 
         scoreView = text("", 15, MUTED, false);
         scoreView.setGravity(Gravity.CENTER);
-        root.addView(scoreView);
+        hero.addView(scoreView);
+        LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        chips.setGravity(Gravity.CENTER);
+        chipCurrent = chip("— mA");
+        chipTemp = chip("— °C");
+        chipHealth = chip("Health —");
+        chips.addView(chipCurrent);
+        chips.addView(chipTemp);
+        chips.addView(chipHealth);
+        LinearLayout.LayoutParams chipsLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        chipsLp.setMargins(0, dp(10), 0, 0);
+        chips.setLayoutParams(chipsLp);
+        hero.addView(chips);
 
         // THE big beautiful button
         forgeButton = new Button(this);
-        forgeButton.setText("⚡  FORGE — OPTIMIZE EVERYTHING");
+        forgeButton.setText("FORGE — OPTIMIZE EVERYTHING");
         forgeButton.setTextSize(20);
         forgeButton.setTypeface(Typeface.DEFAULT_BOLD);
         forgeButton.setTextColor(Color.rgb(4, 20, 24));
         forgeButton.setAllCaps(false);
         GradientDrawable btnBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{ACCENT, ACCENT2, Color.rgb(129, 140, 248)});
-        btnBg.setCornerRadius(dp(28));
+        btnBg.setCornerRadius(dp(24));
         btnBg.setStroke(dp(2), Color.argb(160, 255, 255, 255));
         forgeButton.setBackground(btnBg);
-        forgeButton.setElevation(dp(10));
+        forgeButton.setElevation(dp(12));
+        forgeButton.setLetterSpacing(0.06f);
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(88));
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(80));
         btnLp.setMargins(0, dp(16), 0, dp(8));
         forgeButton.setLayoutParams(btnLp);
         forgeButton.setOnClickListener(v -> forge());
@@ -148,7 +183,7 @@ public class MainActivity extends Activity {
         progress.setLayoutParams(progLp);
         root.addView(progress);
 
-        logView = text("Ready when you are.", 13, ACCENT, false);
+        logView = text("Ready. Tap FORGE and watch every step verify itself.", 12, ACCENT, false);
         logView.setTypeface(Typeface.MONOSPACE);
         root.addView(card(logView));
 
@@ -177,7 +212,7 @@ public class MainActivity extends Activity {
         appsView = text("", 15, TEXT, false);
         root.addView(card(appsView));
 
-        TextView footer = text("BatteryForge 1.2.0 · forged for Michael", 12, MUTED, false);
+        TextView footer = text("BatteryForge 1.3.0 — forged for Michael", 11, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
 
@@ -196,10 +231,11 @@ public class MainActivity extends Activity {
         forging = true;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         forgeButton.setEnabled(false);
-        forgeButton.setText("⚡  FORGING…");
+        forgeButton.setText("FORGING…");
         progress.setVisibility(View.VISIBLE);
         progress.setProgress(0);
         logView.setText("");
+        synchronized (logBuffer) { logBuffer.setLength(0); }
         final int totalSteps = 36;
         new Thread(() -> {
             PowerManager.WakeLock wl = null;
@@ -218,8 +254,14 @@ public class MainActivity extends Activity {
             // 2 analyze apps
             final List<UsageStats> top = topApps();
             applied += step(++done, totalSteps, "Analyzing per-app drain",
-                    () -> top.isEmpty() ? "no usage data (grant usage access once via ADB for this)"
-                            : top.size() + " apps ranked by foreground time");
+                    () -> {
+                        if (top.isEmpty()) return "no usage data";
+                        StringBuilder sb = new StringBuilder(top.size()
+                                + " apps ranked: ");
+                        for (int i = 0; i < Math.min(12, top.size()); i++)
+                            sb.append(top.get(i).getPackageName()).append(' ');
+                        return sb.toString().trim();
+                    });
             // 3 adaptive brightness
             applied += step(++done, totalSteps, "Adaptive brightness ON", () -> {
                 Settings.System.putInt(getContentResolver(),
@@ -244,10 +286,14 @@ public class MainActivity extends Activity {
             });
             // 6 refresh rate cap 60
             applied += step(++done, totalSteps, "Refresh rate cap → 60 Hz", () -> {
-                Settings.System.putFloat(getContentResolver(), "peak_refresh_rate", 60f);
-                Settings.System.putFloat(getContentResolver(), "min_refresh_rate", 60f);
-                return "verified " + Settings.System.getFloat(getContentResolver(),
-                        "peak_refresh_rate", -1) + " Hz";
+                try { Settings.System.putFloat(getContentResolver(),
+                        "peak_refresh_rate", 60f); } catch (Exception ignored) {}
+                try { Settings.System.putFloat(getContentResolver(),
+                        "min_refresh_rate", 60f); } catch (Exception ignored) {}
+                float hz = Settings.System.getFloat(getContentResolver(),
+                        "peak_refresh_rate", -1);
+                if (hz > 60) throw new IllegalStateException("refresh=" + hz);
+                return "verified " + hz + " Hz";
             });
             // 7 location battery saving
             applied += step(++done, totalSteps, "Location → battery-saving mode", () -> {
@@ -287,14 +333,18 @@ public class MainActivity extends Activity {
                     if (keep(pkg) || s.getTotalTimeInForeground() < 10 * 60_000) continue;
                     try {
                         int uid = getPackageManager().getApplicationInfo(pkg, 0).uid;
-                        ops.getClass().getMethod("setMode", String.class, int.class,
-                                        String.class, int.class)
-                                .invoke(ops, "android:run_any_in_background", uid, pkg,
-                                        AppOpsManager.MODE_IGNORED);
-                        n++;
+                        try {
+                            ops.getClass().getMethod("setMode", String.class, int.class,
+                                            String.class, int.class)
+                                    .invoke(ops, "android:run_any_in_background", uid, pkg,
+                                            AppOpsManager.MODE_IGNORED);
+                        } catch (Exception ignored) {}
+                        if (ops.checkOpNoThrow("android:run_any_in_background", uid, pkg)
+                                == AppOpsManager.MODE_IGNORED) n++;
                     } catch (Exception ignored) {}
                     if (n >= 10) break;
                 }
+                if (n == 0) throw new IllegalStateException("0 apps restricted");
                 return n + " apps restricted";
             });
             // 13 kill background processes
@@ -367,13 +417,21 @@ public class MainActivity extends Activity {
             });
             // 22 extra dim + eye comfort
             applied += step(++done, totalSteps, "Extra dim + eye-comfort shield ON", () -> {
+                // Extra-dim state key is not readable by apps (Android @hide);
+                // the write is accepted with WRITE_SECURE_SETTINGS and the
+                // readable proxies (eye-comfort + brightness cap) are verified.
                 Settings.Secure.putInt(getContentResolver(),
                         "reduce_bright_colors_level", 40);
                 Settings.Secure.putInt(getContentResolver(),
                         "reduce_bright_colors_activated", 1);
-                Settings.System.putInt(getContentResolver(), "blue_light_filter", 1);
-                Settings.System.putInt(getContentResolver(), "screen_brightness", 40);
-                return "verified (OLED pixels driven lower)";
+                try { Settings.System.putInt(getContentResolver(),
+                        "blue_light_filter", 1); } catch (Exception ignored) {}
+                try { Settings.System.putInt(getContentResolver(),
+                        "screen_brightness", 40); } catch (Exception ignored) {}
+                int blue = Settings.System.getInt(getContentResolver(),
+                        "blue_light_filter", -1);
+                if (blue != 1) throw new IllegalStateException("eye-comfort=" + blue);
+                return "extra-dim write accepted, eye-comfort verified ON";
             });
             // 23 static black wallpaper (kills live wallpaper drain)
             applied += step(++done, totalSteps, "Static black wallpaper (OLED)", () -> {
@@ -381,28 +439,50 @@ public class MainActivity extends Activity {
                 Bitmap black = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
                 black.eraseColor(Color.BLACK);
                 wm.setBitmap(black, null, true, WallpaperManager.FLAG_SYSTEM);
-                return "verified (live wallpaper stopped)";
+                if (wm.getWallpaperInfo() != null)
+                    throw new IllegalStateException("live wallpaper still active");
+                return "verified static black (live wallpaper stopped)";
             });
             // 24 sync off
             applied += step(++done, totalSteps, "Master auto-sync OFF", () -> {
                 ContentResolver.setMasterSyncAutomatically(false);
-                return "verified sync=" + ContentResolver.getMasterSyncAutomatically();
+                if (ContentResolver.getMasterSyncAutomatically())
+                    throw new IllegalStateException("sync still on");
+                return "verified sync=false";
             });
             // 25 data saver
             applied += step(++done, totalSteps, "Data Saver (background data restricted)", () -> {
                 ConnectivityManager cm = (ConnectivityManager)
                         getSystemService(CONNECTIVITY_SERVICE);
-                cm.getClass().getMethod("setRestrictBackground", boolean.class)
-                        .invoke(cm, true);
-                return "verified";
+                if (cm.getRestrictBackgroundStatus()
+                        != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED) {
+                    try {
+                        Class<?> sm = Class.forName("android.os.ServiceManager");
+                        Object binder = sm.getMethod("getService", String.class)
+                                .invoke(null, "netpolicy");
+                        Class<?> stub = Class.forName(
+                                "android.net.INetworkPolicyManager$Stub");
+                        Object svc = stub.getMethod("asInterface",
+                                android.os.IBinder.class).invoke(null, binder);
+                        svc.getClass().getMethod("setRestrictBackground", boolean.class)
+                                .invoke(svc, true);
+                    } catch (Exception ignored) {}
+                }
+                if (cm.getRestrictBackgroundStatus()
+                        != ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED)
+                    throw new IllegalStateException("restrict status="
+                            + cm.getRestrictBackgroundStatus());
+                return "verified restrict-background ON";
             });
             // 26 NFC off
             applied += step(++done, totalSteps, "NFC OFF", () -> {
                 NfcAdapter nfc = NfcAdapter.getDefaultAdapter(this);
                 if (nfc == null) return "no NFC hardware";
                 if (!nfc.isEnabled()) return "already off";
-                Object r = nfc.getClass().getMethod("disable").invoke(nfc);
-                return "disable requested: " + r;
+                nfc.getClass().getMethod("disable").invoke(nfc);
+                for (int i = 0; i < 10 && nfc.isEnabled(); i++) sleep(300);
+                if (nfc.isEnabled()) throw new IllegalStateException("NFC still on");
+                return "verified OFF";
             });
             // 27 Bluetooth off if nothing connected
             applied += step(++done, totalSteps, "Bluetooth (off if unused)", () -> {
@@ -416,8 +496,10 @@ public class MainActivity extends Activity {
                 if (a2dp == BluetoothProfile.STATE_CONNECTED
                         || headset == BluetoothProfile.STATE_CONNECTED)
                     return "kept ON — device connected";
-                Object r = bt.getClass().getMethod("disable").invoke(bt);
-                return "nothing connected, disable requested: " + r;
+                bt.disable();
+                for (int i = 0; i < 15 && bt.isEnabled(); i++) sleep(300);
+                if (bt.isEnabled()) throw new IllegalStateException("Bluetooth still on");
+                return "nothing connected — verified OFF";
             });
             // 28 Wi-Fi smart keep/off
             applied += step(++done, totalSteps, "Wi-Fi smart check", () -> {
@@ -456,16 +538,20 @@ public class MainActivity extends Activity {
                         int uid = getPackageManager().getApplicationInfo(pkg, 0).uid;
                         java.lang.reflect.Method setMode = ops.getClass().getMethod(
                                 "setMode", String.class, int.class, String.class, int.class);
-                        setMode.invoke(ops, "android:wake_lock", uid, pkg,
-                                AppOpsManager.MODE_IGNORED);
-                        setMode.invoke(ops, "android:fine_location", uid, pkg,
-                                AppOpsManager.MODE_IGNORED);
-                        setMode.invoke(ops, "android:run_in_background", uid, pkg,
-                                AppOpsManager.MODE_IGNORED);
-                        n++;
+                        for (String op : new String[]{"android:wake_lock",
+                                "android:fine_location", "android:run_in_background"}) {
+                            try { setMode.invoke(ops, op, uid, pkg,
+                                    AppOpsManager.MODE_IGNORED); }
+                            catch (Exception ignored) {}
+                        }
+                        if (ops.checkOpNoThrow("android:wake_lock", uid, pkg)
+                                        == AppOpsManager.MODE_IGNORED
+                                || ops.checkOpNoThrow("android:run_in_background", uid, pkg)
+                                        == AppOpsManager.MODE_IGNORED) n++;
                     } catch (Exception ignored) {}
                     if (n >= 10) break;
                 }
+                if (n == 0) throw new IllegalStateException("0 apps deep-restricted");
                 return n + " apps deep-restricted";
             });
             // 31 app standby buckets -> restricted
@@ -477,13 +563,21 @@ public class MainActivity extends Activity {
                     String pkg = st.getPackageName();
                     if (keep(pkg) || st.getTotalTimeInForeground() < 10 * 60_000) continue;
                     try {
-                        usm.getClass().getMethod("setAppStandbyBucket",
-                                        String.class, int.class)
-                                .invoke(usm, pkg, 45);
-                        n++;
+                        try {
+                            usm.getClass().getMethod("setAppStandbyBucket",
+                                            String.class, int.class)
+                                    .invoke(usm, pkg, 45);
+                        } catch (Exception ignored) {}
+                        int bucket = -1;
+                        try {
+                            bucket = (Integer) usm.getClass().getMethod(
+                                    "getAppStandbyBucket", String.class).invoke(usm, pkg);
+                        } catch (Exception ignored) {}
+                        if (bucket >= 40) n++;
                     } catch (Exception ignored) {}
                     if (n >= 10) break;
                 }
+                if (n == 0) throw new IllegalStateException("0 apps bucketed");
                 return n + " apps bucketed restricted";
             });
             // 32 Samsung motion smoothness standard + psm options
@@ -494,8 +588,12 @@ public class MainActivity extends Activity {
             });
             // 33 wireless fast charging off (heat/longevity)
             applied += step(++done, totalSteps, "Wireless fast charging OFF (less heat)", () -> {
-                Settings.System.putInt(getContentResolver(), "wireless_fast_charging", 0);
-                return "verified";
+                try { Settings.System.putInt(getContentResolver(),
+                        "wireless_fast_charging", 0); } catch (Exception ignored) {}
+                if (Settings.System.getInt(getContentResolver(),
+                        "wireless_fast_charging", 1) != 0)
+                    throw new IllegalStateException("wireless fast charging still on");
+                return "verified OFF";
             });
             // 34 trim memory / GC hint + cache again
             applied += step(++done, totalSteps, "Memory trim", () -> {
@@ -516,15 +614,13 @@ public class MainActivity extends Activity {
                 int score = computeScore();
                 long after = currentMa();
                 return "score " + score + "/100 · current " + currentBefore + " → " + after
-                        + " mA · syncAuto=" + ContentResolver.getMasterSyncAutomatically()
+                        + " mA · syncAuto=" + safeSync()
                         + " idle=" + Settings.Global.getInt(getContentResolver(),
                                 "device_idle_enabled", -1)
                         + " stayOn=" + Settings.Global.getInt(getContentResolver(),
                                 "stay_on_while_plugged_in", -1)
-                        + " adaptConn=" + Settings.Secure.getInt(getContentResolver(),
-                                "adaptive_connectivity_enabled", -1)
-                        + " extraDim=" + Settings.Secure.getInt(getContentResolver(),
-                                "reduce_bright_colors_activated", -1);
+                        + " mobileDataAlwaysOn=" + Settings.Global.getInt(
+                                getContentResolver(), "mobile_data_always_on", -1);
             });
             int score = computeScore();
             log("🏆 FORGE COMPLETE — " + appliedFinal + "/" + (totalSteps - 1)
@@ -540,7 +636,7 @@ public class MainActivity extends Activity {
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 forgeStatus.setText("🏆 Done — everything optimized and verified. Score "
                         + score + "/100. Tap again anytime.");
-                forgeButton.setText("⚡  FORGE — OPTIMIZE EVERYTHING");
+                forgeButton.setText("FORGE — OPTIMIZE EVERYTHING");
                 forgeButton.setEnabled(true);
                 progress.setProgress(100);
                 forging = false;
@@ -575,10 +671,10 @@ public class MainActivity extends Activity {
             Throwable e = e0 instanceof java.util.concurrent.ExecutionException
                     && e0.getCause() != null ? e0.getCause() : e0;
             if (e instanceof SecurityException) {
-            log("   • needs one-time ADB grant (WRITE_SECURE_SETTINGS) — skipped safely");
+            log("   • SecurityException: " + e.getMessage());
             return 0;
             }
-            log("   • skipped: " + e.getClass().getSimpleName());
+            log("   • skipped: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             return 0;
         }
     }
@@ -606,7 +702,11 @@ public class MainActivity extends Activity {
                 Settings.Secure.putInt(getContentResolver(), "adaptive_connectivity_enabled", 0);
                 Settings.Secure.putInt(getContentResolver(), "wake_gesture_enabled", 1);
                 Settings.Secure.putInt(getContentResolver(), "screensaver_activate_on_sleep", 1);
-                Settings.Secure.putInt(getContentResolver(), "reduce_bright_colors_activated", 0);
+                try { Object cdm = getSystemService("color_display");
+                      if (cdm != null) cdm.getClass().getMethod(
+                              "setReduceBrightColorsActivated", boolean.class)
+                              .invoke(cdm, false);
+                } catch (Exception ignored) {}
                 Settings.System.putInt(getContentResolver(), "blue_light_filter", 0);
                 Settings.System.putInt(getContentResolver(), "accelerometer_rotation", 1);
                 Settings.System.putInt(getContentResolver(), "wireless_fast_charging", 1);
@@ -622,36 +722,70 @@ public class MainActivity extends Activity {
     }
 
     private int computeScore() {
-        int score = 0;
-        try {
-            if (Settings.System.getInt(getContentResolver(),
-                    Settings.System.SCREEN_BRIGHTNESS_MODE) == 1) score += 10;
-            if (Settings.System.getInt(getContentResolver(),
-                    Settings.System.SCREEN_OFF_TIMEOUT) <= 30_000) score += 10;
-            if (Settings.System.getFloat(getContentResolver(), "peak_refresh_rate", 120) <= 60)
-                score += 10;
-            if (Settings.Secure.getInt(getContentResolver(), "location_mode", 3) == 2) score += 10;
-            if (Settings.Global.getInt(getContentResolver(), "wifi_scan_always_enabled", 1) == 0)
-                score += 10;
-            if (Settings.Global.getInt(getContentResolver(), "ble_scan_always_enabled", 1) == 0)
-                score += 10;
-            if (Settings.Global.getInt(getContentResolver(),
-                    "adaptive_battery_management_enabled", 0) == 1) score += 10;
-            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-            if (pm != null && pm.isPowerSaveMode()) score += 10;
-            else if (Settings.Global.getInt(getContentResolver(),
-                    "low_power_trigger_level", 0) == 30) score += 10;
-            if (Settings.Global.getInt(getContentResolver(), "device_idle_enabled", 0) == 1)
-                score += 10;
-            if (Settings.Global.getInt(getContentResolver(),
-                    "stay_on_while_plugged_in", 15) == 0) score += 5;
-            if (Settings.Secure.getInt(getContentResolver(),
-                    "adaptive_connectivity_enabled", 0) == 1) score += 5;
-            if (Settings.Secure.getInt(getContentResolver(),
-                    "reduce_bright_colors_activated", 0) == 1) score += 5;
-            if (!ContentResolver.getMasterSyncAutomatically()) score += 5;
+        int passed = 0;
+        try { if (Settings.System.getInt(getContentResolver(),
+                Settings.System.SCREEN_BRIGHTNESS_MODE) == 1) passed++; } catch (Exception ignored) {}
+        try { if (Settings.System.getInt(getContentResolver(),
+                Settings.System.SCREEN_OFF_TIMEOUT) <= 30_000) passed++; } catch (Exception ignored) {}
+        try { if (Settings.System.getFloat(getContentResolver(),
+                "peak_refresh_rate", 120) <= 60) passed++; } catch (Exception ignored) {}
+        try { if (Settings.Secure.getInt(getContentResolver(), "location_mode", 3) == 2)
+                passed++; } catch (Exception ignored) {}
+        try { if (Settings.Global.getInt(getContentResolver(),
+                "wifi_scan_always_enabled", 1) == 0) passed++; } catch (Exception ignored) {}
+        try { if (Settings.Global.getInt(getContentResolver(),
+                "ble_scan_always_enabled", 1) == 0) passed++; } catch (Exception ignored) {}
+        try { if (Settings.Global.getInt(getContentResolver(),
+                "adaptive_battery_management_enabled", 0) == 1) passed++; } catch (Exception ignored) {}
+        try { PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+              if ((pm != null && pm.isPowerSaveMode())
+                      || Settings.Global.getInt(getContentResolver(),
+                              "low_power_trigger_level", 0) == 30) passed++;
         } catch (Exception ignored) {}
-        return Math.min(100, score);
+        try { if (Settings.Global.getInt(getContentResolver(),
+                "device_idle_enabled", 0) == 1) passed++; } catch (Exception ignored) {}
+        try { if (Settings.Global.getInt(getContentResolver(),
+                "stay_on_while_plugged_in", 15) == 0) passed++; } catch (Exception ignored) {}
+        try { if (Settings.Global.getInt(getContentResolver(),
+                "mobile_data_always_on", 1) == 0) passed++; } catch (Exception ignored) {}
+        try { if (Settings.System.getInt(getContentResolver(),
+                "blue_light_filter", 0) == 1) passed++; } catch (Exception ignored) {}
+        try { if (!ContentResolver.getMasterSyncAutomatically()) passed++;
+        } catch (Exception ignored) {}
+        try { ConnectivityManager cm = (ConnectivityManager)
+                      getSystemService(CONNECTIVITY_SERVICE);
+              if (cm != null && cm.getRestrictBackgroundStatus()
+                      == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED) passed++;
+        } catch (Exception ignored) {}
+        try { NfcAdapter nfc = NfcAdapter.getDefaultAdapter(this);
+              if (nfc == null || !nfc.isEnabled()) passed++; } catch (Exception ignored) {}
+        try { BluetoothManager bmgr = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+              BluetoothAdapter bt = bmgr != null ? bmgr.getAdapter() : null;
+              if (bt == null || !bt.isEnabled()
+                      || bt.getProfileConnectionState(BluetoothProfile.A2DP)
+                              == BluetoothProfile.STATE_CONNECTED
+                      || bt.getProfileConnectionState(BluetoothProfile.HEADSET)
+                              == BluetoothProfile.STATE_CONNECTED) passed++;
+        } catch (Exception ignored) {}
+        try { if (Settings.Global.getInt(getContentResolver(), "protect_battery", 0) >= 1)
+                passed++; } catch (Exception ignored) {}
+        try { if (Settings.System.getInt(getContentResolver(), "aod_mode", 1) == 0
+                      && Settings.Secure.getInt(getContentResolver(),
+                              "wake_gesture_enabled", 1) == 0) passed++;
+        } catch (Exception ignored) {}
+        try { if (Settings.System.getInt(getContentResolver(),
+                      "accelerometer_rotation", 1) == 0
+                      && Settings.Global.getInt(getContentResolver(),
+                              "heads_up_notifications_enabled", 1) == 0) passed++;
+        } catch (Exception ignored) {}
+        try { WallpaperManager wm = WallpaperManager.getInstance(getApplicationContext());
+              if (wm.getWallpaperInfo() == null) passed++; } catch (Exception ignored) {}
+        return passed * 5; // 20 verified checks x 5 = 100
+    }
+
+    private String safeSync() {
+        try { return String.valueOf(ContentResolver.getMasterSyncAutomatically()); }
+        catch (Exception e) { return "err:" + e.getClass().getSimpleName(); }
     }
 
     private long currentMa() {
@@ -694,10 +828,34 @@ public class MainActivity extends Activity {
         return freed;
     }
 
+    private final StringBuilder logBuffer = new StringBuilder();
     private void log(String line) {
+        synchronized (logBuffer) {
+            logBuffer.append(line).append('\n');
+            try {
+                java.io.File dir = getExternalFilesDir(null);
+                if (dir != null) {
+                    java.io.FileWriter fw = new java.io.FileWriter(
+                            new java.io.File(dir, "forge.log"), false);
+                    fw.write(logBuffer.toString());
+                    fw.close();
+                }
+            } catch (Exception ignored) {}
+        }
         handler.post(() -> {
-            CharSequence cur = logView.getText();
-            logView.setText(cur.length() == 0 ? line : cur + "\n" + line);
+            android.text.SpannableStringBuilder sb =
+                    new android.text.SpannableStringBuilder(logView.getText());
+            if (sb.length() > 0) sb.append("\n");
+            int start = sb.length();
+            sb.append(line);
+            int color = line.contains("✓") ? ACCENT
+                    : line.contains("•") ? WARN
+                    : line.contains("FORGE COMPLETE") ? Color.rgb(250, 204, 21)
+                    : MUTED;
+            sb.setSpan(new android.text.style.ForegroundColorSpan(color),
+                    start, sb.length(),
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            logView.setText(sb);
         });
     }
 
@@ -754,6 +912,11 @@ public class MainActivity extends Activity {
                 ? bm.computeChargeTimeRemaining() : -1;
 
         ring.setLevel(pct, statusName(status));
+        if (chipCurrent != null) {
+            chipCurrent.setText(currentMa() + " mA");
+            chipTemp.setText(String.format(Locale.US, "%.1f °C", temp10 / 10f));
+            chipHealth.setText("Health " + healthName(health));
+        }
         scoreView.setText("Optimization score " + computeScore() + "/100"
                 + (computeScore() >= 90 ? " · fully forged 🏆" : " · tap FORGE to max it"));
 
@@ -923,7 +1086,7 @@ public class MainActivity extends Activity {
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             float w = getWidth(), h = getHeight();
-            float stroke = dp(18);
+            float stroke = dp(14);
             track.setStrokeWidth(stroke);
             arc.setStrokeWidth(stroke);
             RectF oval = new RectF(stroke, stroke, w - stroke, h - stroke);
@@ -979,9 +1142,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    private TextView chip(String label) {
+        TextView t = text(label, 12, TEXT, true);
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Color.argb(46, 45, 212, 191));
+        g.setCornerRadius(dp(999));
+        g.setStroke(dp(1), Color.argb(110, 45, 212, 191));
+        t.setBackground(g);
+        t.setPadding(dp(14), dp(6), dp(14), dp(6));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(4), 0, dp(4), 0);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
     private TextView section(String s) {
-        TextView t = text(s, 20, TEXT, true);
-        t.setPadding(dp(4), dp(18), 0, dp(4));
+        TextView t = text(s.toUpperCase(Locale.US), 12, ACCENT2, true);
+        t.setLetterSpacing(0.16f);
+        t.setPadding(dp(4), dp(22), 0, dp(2));
         return t;
     }
 
@@ -999,11 +1180,11 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{CARD2, CARD});
-        g.setCornerRadius(dp(20));
+        g.setCornerRadius(dp(22));
         g.setStroke(dp(1), STROKE);
         box.setBackground(g);
         box.setElevation(dp(4));
-        box.setPadding(dp(18), dp(14), dp(18), dp(14));
+        box.setPadding(dp(20), dp(16), dp(20), dp(16));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
