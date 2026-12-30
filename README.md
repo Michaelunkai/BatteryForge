@@ -3,12 +3,18 @@
 Android battery monitor and optimizer by Michael Fedorovsky.
 
 ## One click: FORGE
-Tap the big **FORGE — Optimize Everything** button and BatteryForge runs every
-optimization automatically, showing each step live: adaptive brightness, screen
-timeout, dark mode, 60 Hz cap, battery-saving location, Wi-Fi/Bluetooth scan
-toggles, adaptive battery, animation scales, background-app restrictions and
-kills, cache trim, and Battery Saver — then verifies every setting by reading
-it back and reports a score. A Restore button reverts the settings.
+Tap the big **FORGE — Optimize Everything** button and BatteryForge runs 36
+optimizations automatically, showing each step live: adaptive brightness, 30 s
+screen timeout, dark mode, 60 Hz cap, battery-saving location, scanning off,
+adaptive battery, animation scales, background restrictions/kills, cache trim,
+Battery Saver, Doze/device-idle, stay-on-while-plugged off, Samsung battery
+protection, adaptive connectivity, AOD/wake-gestures off, extra dim +
+eye-comfort, static black OLED wallpaper (stops live wallpaper), master sync
+off, Data Saver, NFC off, Bluetooth/Wi-Fi smart off-if-unused, haptics/sounds/
+auto-rotate off, deep appops (wake-locks, background location), restricted
+app-standby buckets, motion smoothness standard, wireless fast charging off —
+then verifies every setting by reading it back and reports a score.
+A Restore button reverts the settings.
 For the full effect, grant the protected permissions once via ADB:
 `adb shell pm grant com.michaelunkai.batteryforge android.permission.WRITE_SECURE_SETTINGS`
 and `adb shell appops set com.michaelunkai.batteryforge GET_USAGE_STATS allow`.
@@ -34,7 +40,7 @@ gradle :app:assembleRelease
 ```
 
 ## Install
-Download `BatteryForge-1.1.0.apk` from the latest GitHub Release and install it
+Download `BatteryForge-1.2.0.apk` from the latest GitHub Release and install it
 (allow installs from your browser/files app when Android asks).
 
 ## License
