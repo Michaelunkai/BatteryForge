@@ -8,7 +8,10 @@ optimizations automatically, showing each step live: adaptive brightness, 30 s
 screen timeout, dark mode, 60 Hz cap, battery-saving location, scanning off,
 adaptive battery, animation scales, background restrictions/kills, cache trim,
 Battery Saver, Doze/device-idle, stay-on-while-plugged off, full charge to
-100% (Samsung 80% battery-protection cap kept OFF and removed if already set,
+100% (Samsung 80% battery-protection cap kept OFF and removed if already set;
+ChargeGuard re-defeats any cap on app launch, at boot, and via a persisted
+charging-constraint job at plug-in and every 15 min while charging, and turns
+Battery Saver off while charging,
 also fixed automatically on app launch), adaptive connectivity, AOD/wake-gestures off, extra dim +
 eye-comfort, static black OLED wallpaper (stops live wallpaper), master sync
 off, Data Saver, NFC off, Bluetooth/Wi-Fi smart off-if-unused, haptics/sounds/
@@ -41,7 +44,7 @@ gradle :app:assembleRelease
 ```
 
 ## Install
-Download `BatteryForge-1.5.0.apk` from the latest GitHub Release and install it
+Download `BatteryForge-1.6.0.apk` from the latest GitHub Release and install it
 (allow installs from your browser/files app when Android asks).
 
 ## License

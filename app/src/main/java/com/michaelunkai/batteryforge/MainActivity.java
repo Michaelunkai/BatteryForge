@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         loadSamples();
         try { ensureFullCharge(); } catch (Exception ignored) {} // no 80% cap: fix on launch
+        ChargeGuard.scheduleChargingGuard(this); // plug-in enforcement job
         FrameLayout frame = new FrameLayout(this);
         frame.addView(new AuroraView(this), new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -271,7 +272,7 @@ public class MainActivity extends Activity {
         appsView = text("", 15, TEXT, false);
         root.addView(card(appsView));
 
-        TextView footer = text("BatteryForge 1.5.0 — forged for Michael", 11, MUTED, false);
+        TextView footer = text("BatteryForge 1.6.0 — forged for Michael", 11, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
 
@@ -291,28 +292,9 @@ public class MainActivity extends Activity {
         };
     }
 
-    /** Full charge to 100%: remove any Samsung 80% battery-protection cap.
-     *  protect_battery=0 is the decisive value; threshold set to 100 if writable. */
+    /** Full charge to 100%: remove any Samsung 80% battery-protection cap. */
     private String ensureFullCharge() {
-        try {
-            Settings.Global.putInt(getContentResolver(), "protect_battery", 0);
-        } catch (Exception ignored) {}
-        try {
-            Settings.Global.putInt(getContentResolver(), "auto_on_protect_battery", 0);
-        } catch (Exception ignored) {}
-        try {
-            Settings.Global.putInt(getContentResolver(),
-                    "battery_protection_threshold", 100);
-        } catch (Exception ignored) {}
-        int protect = Settings.Global.getInt(getContentResolver(), "protect_battery", -1);
-        int auto = Settings.Global.getInt(getContentResolver(),
-                "auto_on_protect_battery", -1);
-        int threshold = Settings.Global.getInt(getContentResolver(),
-                "battery_protection_threshold", -1);
-        if (protect != 0)
-            throw new IllegalStateException("protect_battery=" + protect);
-        return "verified protect_battery=0 auto_on_protect_battery=" + auto
-                + " threshold=" + threshold + "% (full charge to 100%, no 80% cap)";
+        return ChargeGuard.ensureFullCharge(this, lastPlugged != 0);
     }
 
     // ---------- ONE CLICK: FORGE ----------
@@ -457,6 +439,10 @@ public class MainActivity extends Activity {
             // 15 battery saver
             applied += step(++done, totalSteps, "Battery Saver", () -> {
                 Settings.Global.putInt(getContentResolver(), "low_power_trigger_level", 30);
+                if (lastPlugged != 0) {
+                    Settings.Global.putInt(getContentResolver(), "low_power", 0);
+                    return "OFF while charging (nothing interferes with reaching 100%), auto-trigger 30%";
+                }
                 if (lastPlugged == 0 && lastPct >= 0 && lastPct <= 60) {
                     Settings.Global.putInt(getContentResolver(), "low_power", 1);
                     return "ON now (level " + lastPct + "%), auto-trigger 30%";
