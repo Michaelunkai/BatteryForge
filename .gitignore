@@ -1,0 +1,10 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.keystore
+*.jks
+
+build-manual/
+BatteryForge-*.apk
+release-keystore-credentials.txt
