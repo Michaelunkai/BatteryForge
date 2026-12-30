@@ -40,7 +40,7 @@ gradle :app:assembleRelease
 ```
 
 ## Install
-Download `BatteryForge-1.3.0.apk` from the latest GitHub Release and install it
+Download `BatteryForge-1.4.0.apk` from the latest GitHub Release and install it
 (allow installs from your browser/files app when Android asks).
 
 ## License

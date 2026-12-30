@@ -15,7 +15,7 @@ Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force "$work\res","$work\gen","$work\classes","$work\dex" | Out-Null
 & "$bt\aapt2.exe" compile --dir "$proj\app\src\main\res" -o "$work\res\res.zip"
 Check "build step"
-& "$bt\aapt2.exe" link -o "$work\unsigned.apk" -I $jar --manifest "$proj\app\src\main\AndroidManifest.xml" --java "$work\gen" --min-sdk-version 26 --target-sdk-version 35 --version-code 4 --version-name 1.3.0 "$work\res\res.zip"
+& "$bt\aapt2.exe" link -o "$work\unsigned.apk" -I $jar --manifest "$proj\app\src\main\AndroidManifest.xml" --java "$work\gen" --min-sdk-version 26 --target-sdk-version 35 --version-code 5 --version-name 1.4.0 "$work\res\res.zip"
 Check "build step"
 $sources = Get-ChildItem -Recurse "$proj\app\src\main\java","$work\gen" -Filter *.java | ForEach-Object { $_.FullName }
 & "$jdk\javac.exe" -encoding UTF-8 -source 17 -target 17 -cp $jar -d "$work\classes" $sources
@@ -34,7 +34,7 @@ if (-not (Test-Path $ks)) {
   & "$jdk\keytool.exe" -genkeypair -keystore $ks -alias batteryforge -keyalg RSA -keysize 2048 -validity 10000 -storepass $pass -keypass $pass -dname "CN=Michael Fedorovsky, O=BatteryForge, C=IL"
 }
 $pass = (Get-Content $cred | Where-Object { $_ -like 'password=*' }).Substring(9)
-$out = "$proj\BatteryForge-1.3.0.apk"
+$out = "$proj\BatteryForge-1.4.0.apk"
 & "$bt\apksigner.bat" sign --ks $ks --ks-key-alias batteryforge --ks-pass "pass:$pass" --key-pass "pass:$pass" --out $out "$work\aligned.apk"
 Check "build step"
 & "$bt\apksigner.bat" verify --verbose --print-certs $out

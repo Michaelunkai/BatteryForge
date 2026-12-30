@@ -45,6 +45,8 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
+import android.widget.FrameLayout;
+import android.graphics.RadialGradient;
 import android.widget.TextView;
 
 import java.io.File;
@@ -89,30 +91,56 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         loadSamples();
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(new AuroraView(this), new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
         ScrollView scroll = new ScrollView(this);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{BG2, BG1, Color.rgb(5, 8, 16)});
-        scroll.setBackground(bg);
+        scroll.setBackgroundColor(Color.TRANSPARENT);
+        frame.addView(scroll);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(34), dp(22), dp(40));
         scroll.addView(root);
 
-        TextView title = text("BatteryForge", 36, TEXT, true);
-        title.setLetterSpacing(0.02f);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
-        TextView sub = text("ONE CLICK  ·  36 OPTIMIZATIONS  ·  VERIFIED LIVE", 11, ACCENT, true);
-        sub.setLetterSpacing(0.18f);
-        sub.setGravity(Gravity.CENTER);
-        root.addView(sub);
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView logo = text("⚡", 22, Color.rgb(4, 20, 24), true);
+        logo.setGravity(Gravity.CENTER);
+        GradientDrawable logoBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{ACCENT, ACCENT2, Color.rgb(129, 140, 248)});
+        logoBg.setCornerRadius(dp(16));
+        logo.setBackground(logoBg);
+        logo.setElevation(dp(8));
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(dp(52), dp(52));
+        logoLp.setMargins(0, 0, dp(14), 0);
+        logo.setLayoutParams(logoLp);
+        header.addView(logo);
+        LinearLayout titleBox = new LinearLayout(this);
+        titleBox.setOrientation(LinearLayout.VERTICAL);
+        TextView title = text("BatteryForge", 30, TEXT, true);
+        title.setLetterSpacing(0.01f);
+        title.setPadding(0, 0, 0, 0);
+        titleBox.addView(title);
+        TextView sub = text("ONE CLICK · 36 OPTIMIZATIONS · VERIFIED", 10, ACCENT, true);
+        sub.setLetterSpacing(0.16f);
+        sub.setPadding(0, dp(2), 0, 0);
+        titleBox.addView(sub);
+        header.addView(titleBox, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView ver = chip("v1.4");
+        header.addView(ver);
+        root.addView(header);
 
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable heroBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.rgb(24, 42, 68), CARD});
-        heroBg.setCornerRadius(dp(28));
-        heroBg.setStroke(dp(1), Color.rgb(46, 78, 112));
+        GradientDrawable heroBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.argb(235, 26, 46, 74), Color.argb(225, 12, 20, 36),
+                        Color.argb(235, 24, 28, 58)});
+        heroBg.setCornerRadius(dp(32));
+        heroBg.setStroke(dp(1), Color.argb(120, 94, 234, 212));
         hero.setBackground(heroBg);
         hero.setElevation(dp(8));
         hero.setPadding(dp(18), dp(10), dp(18), dp(18));
@@ -123,13 +151,13 @@ public class MainActivity extends Activity {
         hero.setLayoutParams(heroLp);
         root.addView(hero);
         ring = new RingView(this);
-        LinearLayout.LayoutParams ringLp = new LinearLayout.LayoutParams(dp(240), dp(240));
+        LinearLayout.LayoutParams ringLp = new LinearLayout.LayoutParams(dp(258), dp(258));
         ringLp.gravity = Gravity.CENTER_HORIZONTAL;
         ringLp.setMargins(0, dp(14), 0, dp(6));
         ring.setLayoutParams(ringLp);
         hero.addView(ring);
 
-        scoreView = text("", 15, MUTED, false);
+        scoreView = text("", 16, TEXT, true);
         scoreView.setGravity(Gravity.CENTER);
         hero.addView(scoreView);
         LinearLayout chips = new LinearLayout(this);
@@ -150,7 +178,7 @@ public class MainActivity extends Activity {
 
         // THE big beautiful button
         forgeButton = new Button(this);
-        forgeButton.setText("FORGE — OPTIMIZE EVERYTHING");
+        forgeButton.setText("⚡  FORGE — OPTIMIZE EVERYTHING");
         forgeButton.setTextSize(20);
         forgeButton.setTypeface(Typeface.DEFAULT_BOLD);
         forgeButton.setTextColor(Color.rgb(4, 20, 24));
@@ -166,6 +194,14 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(80));
         btnLp.setMargins(0, dp(16), 0, dp(8));
         forgeButton.setLayoutParams(btnLp);
+        forgeButton.setOnTouchListener((v, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_DOWN)
+                v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90).start();
+            else if (e.getAction() == android.view.MotionEvent.ACTION_UP
+                    || e.getAction() == android.view.MotionEvent.ACTION_CANCEL)
+                v.animate().scaleX(1f).scaleY(1f).setDuration(160).start();
+            return false;
+        });
         forgeButton.setOnClickListener(v -> forge());
         root.addView(forgeButton);
 
@@ -177,15 +213,37 @@ public class MainActivity extends Activity {
         progress.setMax(100);
         progress.setProgress(0);
         progress.setVisibility(View.GONE);
+        GradientDrawable progBg = new GradientDrawable();
+        progBg.setColor(Color.argb(60, 148, 163, 184));
+        progBg.setCornerRadius(dp(999));
+        GradientDrawable progFg = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{ACCENT, ACCENT2, Color.rgb(129, 140, 248)});
+        progFg.setCornerRadius(dp(999));
+        android.graphics.drawable.LayerDrawable progLayers =
+                new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                        progBg,
+                        new android.graphics.drawable.ClipDrawable(progFg,
+                                Gravity.LEFT,
+                                android.graphics.drawable.ClipDrawable.HORIZONTAL)});
+        progLayers.setId(0, android.R.id.background);
+        progLayers.setId(1, android.R.id.progress);
+        progress.setProgressDrawable(progLayers);
         LinearLayout.LayoutParams progLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(10));
         progLp.setMargins(0, dp(8), 0, dp(4));
         progress.setLayoutParams(progLp);
         root.addView(progress);
 
+        LinearLayout logCard = card(null);
+        TextView logHead = text("●  ●  ●     FORGE LOG — LIVE", 11, MUTED, true);
+        logHead.setLetterSpacing(0.14f);
+        logCard.addView(logHead);
         logView = text("Ready. Tap FORGE and watch every step verify itself.", 12, ACCENT, false);
         logView.setTypeface(Typeface.MONOSPACE);
-        root.addView(card(logView));
+        logView.setLineSpacing(0, 1.3f);
+        logCard.addView(logView);
+        root.addView(logCard);
 
         Button restore = secondaryButton("Restore previous settings");
         restore.setOnClickListener(v -> restore());
@@ -212,11 +270,18 @@ public class MainActivity extends Activity {
         appsView = text("", 15, TEXT, false);
         root.addView(card(appsView));
 
-        TextView footer = text("BatteryForge 1.3.0 — forged for Michael", 11, MUTED, false);
+        TextView footer = text("BatteryForge 1.4.0 — forged for Michael", 11, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         root.addView(footer);
 
-        setContentView(scroll);
+        setContentView(frame);
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            child.setAlpha(0f);
+            child.setTranslationY(dp(26));
+            child.animate().alpha(1f).translationY(0)
+                    .setStartDelay(60L * i).setDuration(520).start();
+        }
         if (getIntent() != null && getIntent().getBooleanExtra("auto_forge", false)) {
             handler.postDelayed(this::forge, 1200);
         }
@@ -231,7 +296,7 @@ public class MainActivity extends Activity {
         forging = true;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         forgeButton.setEnabled(false);
-        forgeButton.setText("FORGING…");
+        forgeButton.setText("⚡  FORGING…");
         progress.setVisibility(View.VISIBLE);
         progress.setProgress(0);
         logView.setText("");
@@ -636,7 +701,7 @@ public class MainActivity extends Activity {
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 forgeStatus.setText("🏆 Done — everything optimized and verified. Score "
                         + score + "/100. Tap again anytime.");
-                forgeButton.setText("FORGE — OPTIMIZE EVERYTHING");
+                forgeButton.setText("⚡  FORGE — OPTIMIZE EVERYTHING");
                 forgeButton.setEnabled(true);
                 progress.setProgress(100);
                 forging = false;
@@ -1062,6 +1127,37 @@ public class MainActivity extends Activity {
     }
 
     // ---------- views ----------
+    private class AuroraView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        AuroraView(Context c) { super(c); }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth(), h = getHeight();
+            p.setShader(new LinearGradient(0, 0, 0, h,
+                    new int[]{Color.rgb(10, 18, 34), Color.rgb(5, 9, 18),
+                            Color.rgb(8, 10, 24)}, null, Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, w, h, p);
+            glow(canvas, w * 0.12f, h * 0.10f, w * 0.85f,
+                    Color.argb(88, 45, 212, 191));
+            glow(canvas, w * 0.95f, h * 0.22f, w * 0.8f,
+                    Color.argb(70, 129, 140, 248));
+            glow(canvas, w * 0.5f, h * 0.98f, w * 0.9f,
+                    Color.argb(52, 56, 189, 248));
+            p.setShader(null);
+            p.setColor(Color.argb(70, 226, 232, 240));
+            java.util.Random r = new java.util.Random(42);
+            for (int i = 0; i < 90; i++) {
+                canvas.drawCircle(r.nextFloat() * w, r.nextFloat() * h,
+                        1f + r.nextFloat() * 1.6f, p);
+            }
+        }
+        private void glow(Canvas canvas, float x, float y, float radius, int color) {
+            p.setShader(new RadialGradient(x, y, radius,
+                    new int[]{color, Color.TRANSPARENT}, null, Shader.TileMode.CLAMP));
+            canvas.drawCircle(x, y, radius, p);
+        }
+    }
+
     private class RingView extends View {
         private int pct = -1;
         private String status = "";
@@ -1082,7 +1178,19 @@ public class MainActivity extends Activity {
             small.setColor(MUTED);
             small.setTextAlign(Paint.Align.CENTER);
         }
-        void setLevel(int p, String s) { pct = p; status = s; invalidate(); }
+        private float shown = 0f;
+        void setLevel(int p, String s) {
+            pct = p; status = s;
+            android.animation.ValueAnimator anim =
+                    android.animation.ValueAnimator.ofFloat(shown, Math.max(0, p));
+            anim.setDuration(900);
+            anim.setInterpolator(new android.view.animation.DecelerateInterpolator());
+            anim.addUpdateListener(a -> {
+                shown = (Float) a.getAnimatedValue();
+                invalidate();
+            });
+            anim.start();
+        }
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
             float w = getWidth(), h = getHeight();
@@ -1096,8 +1204,33 @@ public class MainActivity extends Activity {
                     new int[]{ACCENT, ACCENT2, Color.rgb(129, 140, 248)},
                     null, Shader.TileMode.CLAMP));
             if (pct <= 20) { arc.setShader(null); arc.setColor(color); }
-            if (pct >= 0) canvas.drawArc(oval, -90, pct * 3.6f, false, arc);
-            big.setTextSize(dp(56));
+            // tick marks
+            Paint tick = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tick.setColor(Color.argb(90, 148, 184, 220));
+            tick.setStrokeWidth(dp(2));
+            float cx = w / 2, cy = h / 2, rr = (w / 2) - dp(2);
+            for (int i = 0; i < 60; i++) {
+                double a = Math.toRadians(i * 6 - 90);
+                float r1 = rr - (i % 5 == 0 ? dp(9) : dp(5));
+                canvas.drawLine(cx + (float) Math.cos(a) * r1,
+                        cy + (float) Math.sin(a) * r1,
+                        cx + (float) Math.cos(a) * rr,
+                        cy + (float) Math.sin(a) * rr, tick);
+            }
+            arc.setShadowLayer(dp(16), 0, 0, Color.argb(160, 45, 212, 191));
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+            if (pct >= 0) canvas.drawArc(oval, -90, shown * 3.6f, false, arc);
+            // glowing end cap dot
+            if (pct > 0) {
+                double a = Math.toRadians(shown * 3.6 - 90);
+                float rad = (w / 2) - stroke;
+                Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+                dot.setColor(Color.WHITE);
+                dot.setShadowLayer(dp(12), 0, 0, ACCENT);
+                canvas.drawCircle(cx + (float) Math.cos(a) * rad,
+                        cy + (float) Math.sin(a) * rad, dp(7), dot);
+            }
+            big.setTextSize(dp(62));
             canvas.drawText(pct >= 0 ? pct + "%" : "—%", w / 2, h / 2 + dp(10), big);
             small.setTextSize(dp(15));
             canvas.drawText(status, w / 2, h / 2 + dp(38), small);
@@ -1114,6 +1247,8 @@ public class MainActivity extends Activity {
             line.setStrokeWidth(dp(3));
             line.setStyle(Paint.Style.STROKE);
             fill.setColor(Color.argb(48, 45, 212, 191));
+            line.setStrokeCap(Paint.Cap.ROUND);
+            line.setStrokeJoin(Paint.Join.ROUND);
             fill.setStyle(Paint.Style.FILL);
             grid.setColor(Color.rgb(38, 58, 84));
             grid.setStrokeWidth(1);
@@ -1137,30 +1272,41 @@ public class MainActivity extends Activity {
             }
             Path area = new Path(path);
             area.lineTo(w, h); area.lineTo(0, h); area.close();
+            fill.setShader(new LinearGradient(0, 0, 0, h,
+                    new int[]{Color.argb(110, 45, 212, 191),
+                            Color.argb(0, 45, 212, 191)},
+                    null, Shader.TileMode.CLAMP));
             canvas.drawPath(area, fill);
+            line.setShader(new LinearGradient(0, 0, w, 0,
+                    new int[]{ACCENT, ACCENT2, Color.rgb(129, 140, 248)},
+                    null, Shader.TileMode.CLAMP));
             canvas.drawPath(path, line);
+            long[] last = samples.get(samples.size() - 1);
+            float lx = w, ly = h - (last[1] / 100f) * h;
+            Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dot.setColor(Color.WHITE);
+            canvas.drawCircle(lx - dp(4), ly, dp(4), dot);
         }
     }
 
     private TextView chip(String label) {
-        TextView t = text(label, 12, TEXT, true);
+        TextView t = text(label, 13, TEXT, true);
         t.setGravity(Gravity.CENTER);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(Color.argb(46, 45, 212, 191));
-        g.setCornerRadius(dp(999));
-        g.setStroke(dp(1), Color.argb(110, 45, 212, 191));
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.argb(70, 45, 212, 191), Color.argb(28, 56, 189, 248)});
+        g.setCornerRadius(dp(18));
+        g.setStroke(dp(1), Color.argb(110, 94, 234, 212));
         t.setBackground(g);
-        t.setPadding(dp(14), dp(6), dp(14), dp(6));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
+        t.setPadding(dp(10), dp(12), dp(10), dp(12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMargins(dp(4), 0, dp(4), 0);
         t.setLayoutParams(lp);
         return t;
     }
 
     private TextView section(String s) {
-        TextView t = text(s.toUpperCase(Locale.US), 12, ACCENT2, true);
+        TextView t = text("◆  " + s.toUpperCase(Locale.US), 12, ACCENT2, true);
         t.setLetterSpacing(0.16f);
         t.setPadding(dp(4), dp(22), 0, dp(2));
         return t;
@@ -1178,10 +1324,10 @@ public class MainActivity extends Activity {
     private LinearLayout card(View child) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{CARD2, CARD});
-        g.setCornerRadius(dp(22));
-        g.setStroke(dp(1), STROKE);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.argb(225, 22, 36, 58), Color.argb(215, 11, 19, 34)});
+        g.setCornerRadius(dp(26));
+        g.setStroke(dp(1), Color.argb(90, 94, 140, 180));
         box.setBackground(g);
         box.setElevation(dp(4));
         box.setPadding(dp(20), dp(16), dp(20), dp(16));
@@ -1190,7 +1336,7 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, dp(6), 0, dp(10));
         box.setLayoutParams(lp);
-        box.addView(child);
+        if (child != null) box.addView(child);
         return box;
     }
 
